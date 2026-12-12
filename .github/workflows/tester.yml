@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -19,6 +19,7 @@ jobs:
       - name: Test local application
         run: |
           python3 -m http.server 8765 > /tmp/lounge-server.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://localhost:8765/ >/dev/null && break; sleep 1; done
           cat > tester.spec.js <<'EOF'
           const {test,expect}=require('@playwright/test');
           for(const viewport of [{width:1280,height:800},{width:390,height:844}]){
