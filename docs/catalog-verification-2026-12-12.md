@@ -11,3 +11,15 @@ Do not publish candidates as playable until full duration, distributor authoriza
 None of these IDs appear in the eight modern movie entries in index.html at Update 28. Do not count these as additions. Next check: publisher metadata, duration, allowed embed in US, then actual playback in Discord. Reject unavailable or non-embeddable sources; do not proxy around restrictions.
 
 Baseline: 8 listed modern films, 5 anime selections, 5 external sports links, zero confirmed live channels. Existing playback verification remains outstanding. Paid YouTube TV is excluded under the zero-cost requirement. GitHub Pages deployment could not be checked on this run.
+
+## Scout first run — Dec 12, 2026
+
+Evidence: https://github.com/Pinoytrixter93/lounge-tv/actions/runs/48949864996 ; artifact 16606740496, downloaded and inspected. Three of three public, API embeddable, US-region eligible, HD (exact resolution unknown). No rights or playback assertion from API.
+
+| ID | Runtime | Views | Publisher | Disposition |
+|---|---|---:|---|---|
+| DBitjBTBoPg | 1:33:11 | 564134 | Movie Central | Metadata pass; publisher license recheck and playback pending |
+| OvJQwEN3dUA | 1:20:09 | 2285812 | Movie Central | Metadata pass; release year and playback pending |
+| VgVBBBN-eYQ | 1:20:46 | 901942 | Movie Central | Metadata pass; publisher license claim previously checked; playback pending |
+
+All three require startup, seeking, buffering, audio sync, resolution and Discord desktop/mobile tests. No catalog additions yet. Tester run https://github.com/Pinoytrixter93/lounge-tv/actions/runs/48950242953 passed both desktop and mobile smoke tests in 1.6 seconds (test execution only, excludes installation). External requests deliberately blocked; no playback evidence. No measured manual timing baseline. Next: test candidate embeds using permitted player; audit existing eight IDs in Scout as separate cohort. Do not count this artifact twice.
