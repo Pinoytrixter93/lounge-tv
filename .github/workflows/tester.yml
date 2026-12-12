@@ -75,6 +75,7 @@ jobs:
             if(!ids.includes(control)) ids.unshift(control);
             const browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
             const results=[];
+            let controlPassed=false;
             for(const id of ids){
               const page=await browser.newPage();
               let result={id,status:'inconclusive'};
@@ -85,11 +86,13 @@ jobs:
                 const evidence=await page.evaluate(()=>({error:window.probe.error||null,time:window.p?.getCurrentTime?.()||0,state:window.probe.state}));
                 result={id,...evidence,status:evidence.error?'player_error':'browser_playback_observed'};
               }catch(e){result.reason=String(e.message).slice(0,180)}
-              results.push({...result,cohort:id===control?'control':listed.has(id)?'listed':'candidate'});await page.close();
+              if(id===control) controlPassed=result.status==='browser_playback_observed';
+              results.push({...result,cohort:id===control?'control':listed.has(id)?'listed':'candidate',assessment:id===control?result.status:!controlPassed?'inconclusive_control_failed':result.status});await page.close();
             }
             await browser.close();
             fs.writeFileSync('playback-report.json',JSON.stringify(results,null,2));
             console.log(JSON.stringify(results));
+            if(!controlPassed){console.error('Playback control failed: catalog failures are inconclusive, not title-level rejection evidence');process.exitCode=1;}
           })().catch(e=>{console.error(e);process.exitCode=1});
           EOF
           python3 -m http.server 8765 >/tmp/lounge-probe-server.log 2>&1 &
