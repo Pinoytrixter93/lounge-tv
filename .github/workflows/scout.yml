@@ -1,0 +1,55 @@
+name: Scout metadata verification
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
+permissions:
+  contents: read
+jobs:
+  scout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check queued video metadata
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        shell: python
+        run: |
+          import os, re, json, urllib.request, urllib.parse, urllib.error
+          from pathlib import Path
+          key = os.environ.get("YOUTUBE_API_KEY")
+          if not key:
+              raise SystemExit("Missing YOUTUBE_API_KEY repository secret")
+          queue = Path("docs/catalog-verification-2026-12-12.md").read_text()
+          ids = sorted(set(re.findall(r"\| ([A-Za-z0-9_-]{11}) \|", queue)))
+          if not ids:
+              raise SystemExit("No queued video IDs")
+          results = []
+          for start in range(0, len(ids), 50):
+              batch = ids[start:start+50]
+              params = urllib.parse.urlencode({"part":"snippet,contentDetails,status,statistics","id":",".join(batch),"key":key})
+              try:
+                  with urllib.request.urlopen("https://www.googleapis.com/youtube/v3/videos?"+params, timeout=30) as response:
+                      items = json.load(response)["items"]
+              except urllib.error.HTTPError as exc:
+                  raise SystemExit(f"YouTube API HTTP {exc.code}; check restrictions and quota") from None
+              except Exception:
+                  raise SystemExit("YouTube API request failed") from None
+              found = {item["id"]:item for item in items}
+              for vid in batch:
+                  item = found.get(vid)
+                  if not item:
+                      results.append({"id":vid,"available":False})
+                      continue
+                  d = item["contentDetails"]
+                  s = item["status"]
+                  region = d.get("regionRestriction", {})
+                  results.append({"id":vid,"title":item["snippet"]["title"],"channel":item["snippet"]["channelTitle"],"duration":d["duration"],"embeddable":s.get("embeddable"),"public":s.get("privacyStatus")=="public","us_region_eligible":("US" in region.get("allowed",["US"]) and "US" not in region.get("blocked",[])),"views":item.get("statistics",{}).get("viewCount"),"definition":d.get("definition"),"rights_verified":False,"playback_verified":False})
+          Path("scout-report.json").write_text(json.dumps(results,indent=2))
+          print(f"Checked {len(results)} queued IDs; metadata only, not rights or playback verification.")
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scout-report
+          path: scout-report.json
+          retention-days: 7
