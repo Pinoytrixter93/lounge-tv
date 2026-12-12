@@ -13,3 +13,8 @@ Update 22 Pages workflow 48733208413 succeeded. Update 23 code commit 6cc8809de7
 
 ## Security critical path
 Discord documents GET /users/@me/guilds/{guild.id}/member with guilds.members.read scope: https://github.com/discord/discord-api-docs/blob/main/developers/resources/user.mdx . Use server-side authorization code exchange, state validation, short-lived opaque sessions and membership revalidation, fail closed on API errors, no secrets in repo. Protect catalog and routes; retire public Pages application at launch. Investigate free serverless hosting subject to existing account/authorization and Activity proxy compatibility. Public media links cannot be made private. No hosting provisioned. Test member, nonmember, revoked, expired, direct URL and mobile Activity before launch.
+
+## Update 25 candidate audit
+- Fatal Call (2012), LqBzChPzraU, https://www.youtube.com/watch?v=LqBzChPzraU — verified Movie Central channel labels it full movie and states license from Artist View Entertainment. Runtime and embed availability not independently checked; pending, not counted.
+- Power Play, OvJQwEN3dUA, https://www.youtube.com/watch?v=OvJQwEN3dUA — verified Movie Central channel states Good Deed license; tagged 90s movies, exclude from modern target pending release-year verification.
+- Update 25 adds clear filters, explicit no-results state and disables empty selection. JavaScript syntax checked; browser/Discord playback not tested.
