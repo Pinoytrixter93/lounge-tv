@@ -22,7 +22,15 @@ jobs:
           if not key:
               raise SystemExit("Missing YOUTUBE_API_KEY repository secret")
           queue = Path("docs/catalog-verification-2026-12-12.md").read_text()
-          ids = sorted(set(re.findall(r"\| ([A-Za-z0-9_-]{11}) \|", queue)))
+          queued = set(re.findall(r"\| ([A-Za-z0-9_-]{11}) \|", queue))
+          html = Path("index.html").read_text()
+          modern = re.search(r"const modern=\[(.*?)\];", html, re.S)
+          if not modern:
+              raise SystemExit("Modern catalog not found; audit cannot proceed")
+          listed = set(re.findall(r"""['"]([A-Za-z0-9_-]{11})['"]""", modern.group(1)))
+          if not listed:
+              raise SystemExit("No listed movie IDs found")
+          ids = sorted(queued | listed)
           if not ids:
               raise SystemExit("No queued video IDs")
           results = []
@@ -40,14 +48,14 @@ jobs:
               for vid in batch:
                   item = found.get(vid)
                   if not item:
-                      results.append({"id":vid,"available":False})
+                      results.append({"id":vid,"cohort":"listed" if vid in listed else "candidate","available":False})
                       continue
                   d = item["contentDetails"]
                   s = item["status"]
                   region = d.get("regionRestriction", {})
-                  results.append({"id":vid,"title":item["snippet"]["title"],"channel":item["snippet"]["channelTitle"],"duration":d["duration"],"embeddable":s.get("embeddable"),"public":s.get("privacyStatus")=="public","us_region_eligible":("US" in region.get("allowed",["US"]) and "US" not in region.get("blocked",[])),"views":item.get("statistics",{}).get("viewCount"),"definition":d.get("definition"),"rights_verified":False,"playback_verified":False})
+                  results.append({"id":vid,"cohort":"listed" if vid in listed else "candidate","title":item["snippet"]["title"],"channel":item["snippet"]["channelTitle"],"duration":d["duration"],"embeddable":s.get("embeddable"),"public":s.get("privacyStatus")=="public","us_region_eligible":("US" in region.get("allowed",["US"]) and "US" not in region.get("blocked",[])),"views":item.get("statistics",{}).get("viewCount"),"definition":d.get("definition"),"rights_verified":False,"playback_verified":False})
           Path("scout-report.json").write_text(json.dumps(results,indent=2))
-          print(f"Checked {len(results)} queued IDs; metadata only, not rights or playback verification.")
+          print(f"Checked {len(results)} IDs ({len(listed)} listed, {len(queued-listed)} candidates); metadata only, not rights or playback verification.")
       - uses: actions/upload-artifact@v4
         with:
           name: scout-report
