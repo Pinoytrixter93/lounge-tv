@@ -63,6 +63,9 @@ jobs:
             const catalog=html.match(/const modern=\[([\s\S]*?)\];/);
             if(!catalog) throw Error('Modern catalog not found');
             const ids=[...new Set([...catalog[1].matchAll(/['"]([A-Za-z0-9_-]{11})['"]/g)].map(m=>m[1]))];
+            const listed=new Set(ids);
+            const queue=fs.readFileSync('docs/catalog-verification-2026-12-12.md','utf8');
+            for(const m of queue.matchAll(/\| ([A-Za-z0-9_-]{11}) \|/g)) if(!ids.includes(m[1])) ids.push(m[1]);
             const browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
             const results=[];
             for(const id of ids){
@@ -75,7 +78,7 @@ jobs:
                 const evidence=await page.evaluate(()=>({error:window.probe.error||null,time:window.p?.getCurrentTime?.()||0,state:window.probe.state}));
                 result={id,...evidence,status:evidence.error?'player_error':'browser_playback_observed'};
               }catch(e){result.reason=String(e.message).slice(0,180)}
-              results.push(result);await page.close();
+              results.push({...result,cohort:listed.has(id)?'listed':'candidate'});await page.close();
             }
             await browser.close();
             fs.writeFileSync('playback-report.json',JSON.stringify(results,null,2));
