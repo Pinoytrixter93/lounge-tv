@@ -1,6 +1,11 @@
 name: Tester browser smoke checks
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/tester.yml'
+      - 'index.html'
+      - 'docs/catalog-verification-2026-12-12.md'
   schedule:
     - cron: '37 */6 * * *'
 permissions:
