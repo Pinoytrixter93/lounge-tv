@@ -1,0 +1,52 @@
+name: Tester browser smoke checks
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 */6 * * *'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false @playwright/test@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - name: Test local application
+        run: |
+          python3 -m http.server 8765 > /tmp/lounge-server.log 2>&1 &
+          cat > tester.spec.js <<'EOF'
+          const {test,expect}=require('@playwright/test');
+          for(const viewport of [{width:1280,height:800},{width:390,height:844}]){
+            test('navigation and catalog '+viewport.width,async({page})=>{
+              await page.setViewportSize(viewport);
+              const errors=[];
+              page.on('pageerror',e=>errors.push(e.message));
+              await page.route('**/*',r=>r.request().url().startsWith('http://localhost:8765/')?r.continue():r.abort());
+              await page.goto('http://localhost:8765/');
+              await expect(page.locator('#channels button')).toHaveCount(8);
+              await page.getByRole('button',{name:'🍿 Movies'}).click();
+              const search=page.getByRole('searchbox',{name:'Search modern movies'});
+              await search.fill('Avengement');
+              await expect(page.locator('#catalogLinks select').last().locator('option')).toHaveCount(1);
+              await page.getByRole('button',{name:'Play modern movie'}).click();
+              await expect(page.locator('#yt')).toHaveAttribute('src',/youtube-nocookie\.com\/embed\/318udnyw6qc/);
+              await page.getByRole('button',{name:'Return to classic movies'}).click();
+              await search.fill('zz-no-match-zz');
+              await expect(page.getByRole('button',{name:'Play modern movie'})).toBeDisabled();
+              await page.getByRole('button',{name:'Clear filters'}).click();
+              await expect(page.getByRole('button',{name:'Play modern movie'})).toBeEnabled();
+              await page.getByRole('button',{name:'🇯🇵 Anime'}).click();
+              await expect(page.getByLabel('Choose anime title')).toBeVisible();
+              await page.getByRole('button',{name:'🏆 Sports'}).click();
+              await expect(page.locator('#catalogLinks a')).toHaveCount(5);
+              expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+              expect(errors).toEqual([]);
+            });
+          }
+          EOF
+          npx playwright test tester.spec.js --workers=1 --reporter=list
