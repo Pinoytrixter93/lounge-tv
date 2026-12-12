@@ -1,0 +1,48 @@
+name: Scout catalog metadata
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/scout-metadata.yml'
+permissions:
+  contents: read
+jobs:
+  metadata:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+    steps:
+      - name: Check catalog and candidate metadata
+        shell: python
+        run: |
+          import os, json, urllib.request, urllib.parse, re
+          ids = "318udnyw6qc m2EDg4_YUEs tzSmf6eBiRE X0dnMxOViRE uxFSeNk4gl4 E40S97wgV2s dQgr6D37IeI VZQmj6bH5cY VgVBBBN-eYQ DBitjBTBoPg OvJQwEN3dUA".split()
+          assert len(ids) == len(set(ids)) and all(re.fullmatch(r"[A-Za-z0-9_-]{11}", i) for i in ids)
+          key = os.environ.get("YOUTUBE_API_KEY")
+          if not key:
+              raise SystemExit("Missing repository secret YOUTUBE_API_KEY")
+          params = urllib.parse.urlencode({"part":"snippet,contentDetails,status,statistics","id":",".join(ids),"key":key})
+          try:
+              with urllib.request.urlopen("https://www.googleapis.com/youtube/v3/videos?"+params, timeout=30) as response:
+                  data = json.load(response)
+          except Exception as exc:
+              raise SystemExit("YouTube metadata request failed: "+type(exc).__name__)
+          found = {v["id"]:v for v in data.get("items",[])}
+          rows = []
+          for i in ids:
+              v = found.get(i)
+              if not v:
+                  rows.append({"id":i,"available_in_api":False})
+                  continue
+              s,c,t = v["snippet"],v["contentDetails"],v["status"]
+              region = c.get("regionRestriction",{})
+              rows.append({"id":i,"title":s["title"],"channel":s["channelTitle"],"channel_id":s["channelId"],"duration":c["duration"],"definition":c.get("definition"),"embeddable":t.get("embeddable"),"privacy":t.get("privacyStatus"),"us_metadata_allowed":"US" not in region.get("blocked",[]) and ("allowed" not in region or "US" in region["allowed"]),"views":v.get("statistics",{}).get("viewCount"),"rights_verified":False,"playback_verified":False})
+          with open("scout-metadata.json","w") as f:
+              json.dump(rows,f,indent=2)
+          print("Metadata returned for",len(found),"of",len(ids),"IDs; rights and playback require separate checks.")
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scout-metadata
+          path: scout-metadata.json
+          retention-days: 7
