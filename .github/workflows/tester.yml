@@ -57,6 +57,9 @@ jobs:
           EOF
           npx playwright test tester.spec.js --workers=1 --reporter=list
 
+      - name: Install branded Chrome for independent codec control
+        if: always()
+        run: npx playwright install chrome
       - name: Probe real YouTube playback separately from UI smoke tests
         if: always()
         run: |
@@ -73,7 +76,7 @@ jobs:
             for(const m of queue.matchAll(/^\|[^|]+\|\s*([A-Za-z0-9_-]{11})\s*\|[^\n]*youtube\.com\/watch\?v=\1\b/gm)) if(!ids.includes(m[1])) ids.push(m[1]);
             const control='M7lc1UVf-VE'; // Official YouTube IFrame API example, diagnostic only
             if(!ids.includes(control)) ids.unshift(control);
-            const browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
+            const browser=await chromium.launch({channel:'chrome',args:['--autoplay-policy=no-user-gesture-required']});
             const results=[];
             let controlPassed=false;
             for(const id of ids){
@@ -98,9 +101,6 @@ jobs:
           python3 -m http.server 8765 >/tmp/lounge-probe-server.log 2>&1 &
           for i in {1..20}; do curl -fsS http://localhost:8765/ >/dev/null && break; sleep 1; done
           node playback-probe.cjs
-      - name: Install branded Chrome for independent codec control
-        if: always()
-        run: npx playwright install chrome
       - name: Independent native video playback control
         if: always()
         run: |
