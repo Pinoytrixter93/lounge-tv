@@ -1,0 +1,51 @@
+name: Pulse service monitoring
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
+  push:
+    paths:
+      - '.github/workflows/pulse.yml'
+permissions:
+  contents: read
+jobs:
+  health:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Check public preview and protected backend
+        run: |
+          python3 - <<'PY'
+          import urllib.request, urllib.error, time, json
+          checks = [
+              ("preview", "https://pinoytrixter93.github.io/lounge-tv/", 200, "The Lounge"),
+              ("protected backend", "https://lounge-tv.martin-manacop18.workers.dev/", 503, "member authentication is not configured yet"),
+          ]
+          results = []
+          for name, url, expected, marker in checks:
+              start = time.monotonic()
+              row = {"name": name, "expected_status": expected, "passed": False}
+              try:
+                  try:
+                      response = urllib.request.urlopen(url, timeout=15)
+                  except urllib.error.HTTPError as exc:
+                      response = exc
+                  with response:
+                      row["status"] = response.status
+                      row["passed"] = response.status == expected and marker in response.read(262144).decode("utf-8", errors="replace")
+              except Exception as exc:
+                  row["error"] = str(exc)
+              row["elapsed_ms"] = round((time.monotonic()-start)*1000)
+              results.append(row)
+          with open("pulse-report.json","w") as f:
+              json.dump(results,f,indent=2)
+          print(json.dumps(results,indent=2))
+          if not all(r["passed"] for r in results):
+              raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pulse-report
+          path: pulse-report.json
+          retention-days: 7
