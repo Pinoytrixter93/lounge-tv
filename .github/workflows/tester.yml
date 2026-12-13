@@ -113,6 +113,10 @@ jobs:
               }catch(e){result.reason=String(e.message).slice(0,180)}
               if(id===control) controlPassed=result.status==='browser_playback_observed';
               results.push({...result,cohort:id===control?'control':listed.has(id)?'listed':'candidate',assessment:id===control?result.status:!controlPassed?'inconclusive_control_failed':result.status});await page.close();
+              if(id===control&&!controlPassed){
+                for(const pending of ids.filter(x=>x!==control)) results.push({id:pending,cohort:listed.has(pending)?'listed':'candidate',status:'not_tested',assessment:'inconclusive_control_failed'});
+                break;
+              }
             }
             await browser.close();
             fs.writeFileSync('playback-report.json',JSON.stringify(results,null,2));
