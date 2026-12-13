@@ -54,6 +54,28 @@ jobs:
               expect(errors).toEqual([]);
             });
           }
+          test('native catalog routing with isolated fixture',async({page})=>{
+            await page.route('**/*',async r=>{
+              if(r.request().url()==='http://localhost:8765/'){
+                const response=await r.fetch();
+                const html=await response.text();
+                const marker='const modern=[';
+                if(!html.includes(marker)) throw Error('Catalog fixture injection failed');
+                await r.fulfill({response,body:html.replace(marker,marker+"['Native fixture — Drama','native-fixture','native','https://example.invalid/fixture.webm'],")});
+              }else if(r.request().url().startsWith('http://localhost:8765/')) await r.continue();
+              else await r.abort();
+            });
+            await page.goto('http://localhost:8765/');
+            await page.getByRole('button',{name:'🍿 Movies'}).click();
+            await page.getByRole('searchbox',{name:'Search modern movies'}).fill('Native fixture');
+            await page.getByRole('button',{name:'Play modern movie',exact:true}).click();
+            await expect(page.locator('#player')).toBeVisible();
+            await expect(page.locator('#player')).toHaveAttribute('src','https://example.invalid/fixture.webm');
+            await expect(page.locator('#yt')).toBeHidden();
+            await page.getByRole('button',{name:'Return to classic movies'}).click();
+            await expect(page.locator('#filmLabel')).toBeVisible();
+            await expect(page.locator('#player')).not.toHaveAttribute('src','https://example.invalid/fixture.webm');
+          });
           EOF
           npx playwright test tester.spec.js --workers=1 --reporter=list
 
