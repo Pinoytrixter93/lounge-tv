@@ -111,6 +111,8 @@ jobs:
               const page=await browser.newPage();
               await page.goto('http://localhost:8765/');
               await page.setContent('<video muted playsinline controls></video>');
+              report.codecSupport=await page.evaluate(()=>{const v=document.querySelector('video');return {mp4:v.canPlayType('video/mp4; codecs="avc1.42E01E"'),webm:v.canPlayType('video/webm; codecs="vp8"')}});
+              try {const response=await page.request.get(report.source,{timeout:10000});report.http={status:response.status(),type:response.headers()['content-type']};}catch(e){report.httpError=String(e.message).slice(0,200)}
               await page.evaluate(async src=>{const v=document.querySelector('video');v.src=src;await v.play()},report.source);
               await page.waitForFunction(()=>document.querySelector('video').currentTime>2,{},{timeout:20000});
               Object.assign(report,await page.evaluate(()=>{const v=document.querySelector('video');return {duration:v.duration,width:v.videoWidth,height:v.videoHeight,time:v.currentTime}}));
@@ -122,6 +124,13 @@ jobs:
           python3 -m http.server 8765 >/tmp/lounge-native-server.log 2>&1 &
           for i in {1..20}; do curl -fsS http://localhost:8765/ >/dev/null && break; sleep 1; done
           timeout 60s node native-probe.cjs
+      - name: Local generated WebM decoder control
+        if: always()
+        run: |
+          ffmpeg -hide_banner -loglevel error -f lavfi -i testsrc2=size=320x240:rate=15 -t 5 -c:v libvpx -an -y decoder-control.webm
+          python3 -m http.server 8766 >/tmp/lounge-decoder.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://localhost:8766/decoder-control.webm -o /dev/null && break; sleep 1; done
+          node -e 'const {chromium}=require("playwright"); (async()=>{const b=await chromium.launch();try{const p=await b.newPage();await p.goto("http://localhost:8766/");await p.setContent("<video muted playsinline src=\"/decoder-control.webm\"></video>");await p.evaluate(()=>document.querySelector("video").play());await p.waitForFunction(()=>document.querySelector("video").currentTime>2,{},{timeout:10000});console.log("Local WebM decoder playback observed")}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1})'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
