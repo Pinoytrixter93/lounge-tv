@@ -32,7 +32,14 @@ jobs:
                       response = exc
                   with response:
                       row["status"] = response.status
-                      row["passed"] = response.status == expected and marker in response.read(262144).decode("utf-8", errors="replace")
+                      body = response.read(262144).decode("utf-8", errors="replace")
+                      row["passed"] = response.status == expected and marker in body
+                      row["assessment"] = "expected_response" if row["passed"] else "unexpected_response"
+                      if name == "protected backend" and response.status == 403:
+                          row["assessment"] = "access_denied_worker_health_unverified"
+                          row["server"] = response.headers.get("Server")
+                          row["cloudflare_ray"] = response.headers.get("CF-Ray")
+                          print("::warning::Backend returned 403; access denied but worker health remains unverified")
               except Exception as exc:
                   row["error"] = str(exc)
               row["elapsed_ms"] = round((time.monotonic()-start)*1000)
