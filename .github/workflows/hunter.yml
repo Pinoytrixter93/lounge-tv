@@ -1,0 +1,77 @@
+name: Hunter content discovery
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7 */6 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: hunter
+  cancel-in-progress: false
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Discover and screen candidates
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        shell: python
+        run: |
+          import os, json, re, urllib.request, urllib.parse, urllib.error
+          from pathlib import Path
+          key = os.environ.get("YOUTUBE_API_KEY")
+          if not key:
+              raise SystemExit("Missing YOUTUBE_API_KEY")
+          def api(resource, **params):
+              params["key"] = key
+              try:
+                  with urllib.request.urlopen("https://www.googleapis.com/youtube/v3/"+resource+"?"+urllib.parse.urlencode(params), timeout=20) as response:
+                      return json.load(response)["items"]
+              except urllib.error.HTTPError as exc:
+                  raise SystemExit(f"YouTube API HTTP {exc.code}") from None
+              except Exception:
+                  raise SystemExit("YouTube API request failed") from None
+          known = set(re.findall(r"['\"]([A-Za-z0-9_-]{11})['\"]", Path("index.html").read_text()))
+          for p in Path("docs").glob("catalog-verification*.md"):
+              known.update(re.findall(r"\| ([A-Za-z0-9_-]{11}) \|", p.read_text()))
+          queries = [
+              ("movie","Movie Central official full movie"),
+              ("movie","FilmRise official full movie"),
+              ("movie","Gravitas Ventures official full movie"),
+              ("movie","The Asylum official full movie"),
+              ("tv","FilmRise official full episode television"),
+              ("tv","official television series full episode"),
+              ("anime","TMS Entertainment official full episode anime"),
+              ("anime","GundamInfo official full episode anime")
+          ]
+          found = {}
+          for category, query in queries:
+              for item in api("search",part="snippet",type="video",q=query,maxResults=15,videoEmbeddable="true",videoSyndicated="true",regionCode="US",order="relevance"):
+                  vid = item["id"]["videoId"]
+                  if vid not in known:
+                      found.setdefault(vid,category)
+          results = []
+          ids = sorted(found)
+          for start in range(0,len(ids),50):
+              for item in api("videos",part="snippet,contentDetails,status,statistics",id=",".join(ids[start:start+50])):
+                  vid = item["id"]
+                  s,d,n = item["status"],item["contentDetails"],item["snippet"]
+                  match = re.fullmatch(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?",d["duration"])
+                  if not match:
+                      continue
+                  h,m,sec = (int(x or 0) for x in match.groups())
+                  minutes = h*60+m+sec/60
+                  category = found[vid]
+                  region = d.get("regionRestriction",{})
+                  eligible = s.get("embeddable") and s.get("privacyStatus")=="public" and "US" in region.get("allowed",["US"]) and "US" not in region.get("blocked",[]) and minutes >= (70 if category=="movie" else 18)
+                  results.append(dict(id=vid,category=category,title=n["title"],channel=n["channelTitle"],channel_id=n["channelId"],duration=d["duration"],definition=d.get("definition"),views=int(item.get("statistics",{}).get("viewCount",0)),metadata_eligible=bool(eligible),rights_verified=False,playback_verified=False,review_url="https://www.youtube.com/watch?v="+vid))
+          results.sort(key=lambda x:(x["metadata_eligible"],x["definition"]=="hd",x["views"]),reverse=True)
+          Path("hunter-report.json").write_text(json.dumps(results,indent=2))
+          print(f"Discovered {len(ids)} unique new IDs; {sum(x['metadata_eligible'] for x in results)} metadata-eligible candidates. Publisher identity, rights, complete episodes and playback require separate verification.")
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hunter-report
+          path: hunter-report.json
+          retention-days: 7
