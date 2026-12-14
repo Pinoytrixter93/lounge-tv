@@ -6,16 +6,27 @@ on:
       - '.github/workflows/tester.yml'
       - 'index.html'
       - 'docs/catalog-verification-2026-12-12.md'
-  schedule:
-    - cron: '37 */6 * * *'
+  workflow_run:
+    workflows: ['Scout metadata verification']
+    types: [completed]
+    branches: [main]
 permissions:
   contents: read
+  actions: read
 jobs:
   browser:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        if: github.event_name == 'workflow_run'
+        with:
+          name: scout-report
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: incoming-scout
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -96,6 +107,11 @@ jobs:
             const listed=new Set(ids);
             const queue=fs.readFileSync('docs/catalog-verification-2026-12-12.md','utf8');
             for(const m of queue.matchAll(/^\|[^|]+\|\s*([A-Za-z0-9_-]{11})\s*\|[^\n]*youtube\.com\/watch\?v=\1\b/gm)) if(!ids.includes(m[1])) ids.push(m[1]);
+            if(fs.existsSync('incoming-scout/scout-report.json')){
+              const candidates=JSON.parse(fs.readFileSync('incoming-scout/scout-report.json','utf8'));
+              const eligible=candidates.filter(x=>x.cohort==='candidate'&&x.embeddable&&x.public&&x.us_region_eligible&&/^[A-Za-z0-9_-]{11}$/.test(x.id)).sort((a,b)=>Number(b.views||0)-Number(a.views||0));
+              for(const x of eligible.slice(0,15)) if(!ids.includes(x.id)) ids.push(x.id);
+            }
             const control='M7lc1UVf-VE'; // Official YouTube IFrame API example, diagnostic only
             if(!ids.includes(control)) ids.unshift(control);
             const browser=await chromium.launch({channel:'chrome',args:['--autoplay-policy=no-user-gesture-required']});
