@@ -220,6 +220,11 @@ jobs:
               if(!Number.isFinite(report.duration)||report.duration<3600) throw Error('Not feature length');
               await page.evaluate(()=>{const v=document.querySelector('video');v.currentTime=v.duration/2});
               await page.waitForFunction(()=>{const v=document.querySelector('video');return !v.seeking&&v.currentTime>=v.duration/2},{},{timeout:15000});
+              const sampleStart=await page.evaluate(()=>document.querySelector('video').currentTime);
+              const wallStart=Date.now();
+              await page.waitForFunction(start=>document.querySelector('video').currentTime>=start+15,sampleStart,{timeout:35000});
+              report.sustainedSample={mediaSeconds:await page.evaluate(start=>document.querySelector('video').currentTime-start,sampleStart),wallSeconds:(Date.now()-wallStart)/1000};
+              report.mediaQuality=await page.evaluate(()=>{const v=document.querySelector('video');const q=v.getVideoPlaybackQuality();return {totalFrames:q.totalVideoFrames,droppedFrames:q.droppedVideoFrames,audioDecodedBytes:v.webkitAudioDecodedByteCount??null,muted:v.muted}});
               report.status='sample_playback_and_seek_observed';
             }catch(e){report.reason=String(e.message).slice(0,250);process.exitCode=1}
             finally{await browser.close();fs.writeFileSync('feature-movie-report.json',JSON.stringify(report,null,2));console.log(report)}
@@ -227,7 +232,7 @@ jobs:
           EOF
           python3 -m http.server 8765 >/tmp/lounge-open-server.log 2>&1 &
           for i in {1..20}; do curl -fsS http://localhost:8765/ >/dev/null && break; sleep 1; done
-          timeout 90s node feature-movie-probe.cjs
+          timeout 120s node feature-movie-probe.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
