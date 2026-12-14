@@ -128,16 +128,14 @@ jobs:
                 result={id,...evidence,status:evidence.error?'player_error':'browser_playback_observed'};
               }catch(e){result.reason=String(e.message).slice(0,180)}
               if(id===control) controlPassed=result.status==='browser_playback_observed';
-              results.push({...result,cohort:id===control?'control':listed.has(id)?'listed':'candidate',assessment:id===control?result.status:!controlPassed?'inconclusive_control_failed':result.status});await page.close();
-              if(id===control&&!controlPassed){
-                for(const pending of ids.filter(x=>x!==control)) results.push({id:pending,cohort:listed.has(pending)?'listed':'candidate',status:'not_tested',assessment:'inconclusive_control_failed'});
-                break;
-              }
+              results.push({...result,cohort:id===control?'control':listed.has(id)?'listed':'candidate',assessment:id===control?result.status:!controlPassed&&result.status!=='browser_playback_observed'?'inconclusive_control_failed':result.status});await page.close();
+              // A failed control does not prevent a positive observation on an individual title.
+              // Negative observations remain inconclusive when the control fails.
             }
             await browser.close();
             fs.writeFileSync('playback-report.json',JSON.stringify(results,null,2));
             console.log(JSON.stringify(results));
-            if(!controlPassed){console.error('Playback control failed: catalog failures are inconclusive, not title-level rejection evidence');process.exitCode=1;}
+            if(!controlPassed){console.error('Playback control failed: negative catalog observations are inconclusive; positive observations remain evidence');process.exitCode=1;}
           })().catch(e=>{console.error(e);process.exitCode=1});
           EOF
           python3 -m http.server 8765 >/tmp/lounge-probe-server.log 2>&1 &
