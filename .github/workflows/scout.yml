@@ -1,16 +1,27 @@
 name: Scout metadata verification
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '17 */6 * * *'
+  workflow_run:
+    workflows: ['Hunter content discovery']
+    types: [completed]
+    branches: [main]
 permissions:
   contents: read
+  actions: read
 jobs:
   scout:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        if: github.event_name == 'workflow_run'
+        with:
+          name: hunter-report
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: incoming-hunter
       - name: Check queued video metadata
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
@@ -30,6 +41,10 @@ jobs:
           listed = set(re.findall(r"""['"]([A-Za-z0-9_-]{11})['"]""", modern.group(1)))
           if not listed:
               raise SystemExit("No listed movie IDs found")
+          incoming = Path("incoming-hunter/hunter-report.json")
+          if incoming.exists():
+              candidates = json.loads(incoming.read_text())
+              queued.update(x["id"] for x in candidates if x.get("metadata_eligible") and re.fullmatch(r"[A-Za-z0-9_-]{11}", x.get("id","")))
           ids = sorted(queued | listed)
           if not ids:
               raise SystemExit("No queued video IDs")
