@@ -48,6 +48,11 @@ jobs:
               await expect(page.locator('#channels button')).toHaveCount(8);
               await page.getByRole('button',{name:'🍿 Movies'}).click();
               const search=page.getByRole('searchbox',{name:'Search modern movies'});
+              await page.getByLabel('Filter by genre').selectOption('Horror');
+              await expect(page.locator('#catalogLinks select').last().locator('option')).toHaveCount(3);
+              await search.fill('Avengement');
+              await expect(page.getByRole('button',{name:'Play modern movie'})).toBeDisabled();
+              await page.getByLabel('Filter by genre').selectOption('All genres');
               await search.fill('Avengement');
               await expect(page.locator('#catalogLinks select').last().locator('option')).toHaveCount(1);
               await page.getByRole('button',{name:'Play modern movie'}).click();
@@ -225,6 +230,7 @@ jobs:
               await page.waitForFunction(start=>document.querySelector('video').currentTime>=start+15,sampleStart,{timeout:35000});
               report.sustainedSample={mediaSeconds:await page.evaluate(start=>document.querySelector('video').currentTime-start,sampleStart),wallSeconds:(Date.now()-wallStart)/1000};
               report.mediaQuality=await page.evaluate(()=>{const v=document.querySelector('video');const q=v.getVideoPlaybackQuality();return {totalFrames:q.totalVideoFrames,droppedFrames:q.droppedVideoFrames,audioDecodedBytes:v.webkitAudioDecodedByteCount??null,muted:v.muted}});
+              report.audioTrackEvidence=await page.evaluate(()=>{const v=document.querySelector('video');return {audioTracks:v.audioTracks?.length??null,mozHasAudio:v.mozHasAudio??null,decodedBytes:v.webkitAudioDecodedByteCount??null,assessment:'metadata only; audible quality and sync require listening'}});
               report.status='sample_playback_and_seek_observed';
             }catch(e){report.reason=String(e.message).slice(0,250);process.exitCode=1}
             finally{await browser.close();fs.writeFileSync('feature-movie-report.json',JSON.stringify(report,null,2));console.log(report)}
