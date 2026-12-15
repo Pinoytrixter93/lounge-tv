@@ -228,13 +228,20 @@ jobs:
             const queuePath='docs/native-candidates.json';
             const queue=fs.existsSync(queuePath)?JSON.parse(fs.readFileSync(queuePath,'utf8')):[];
             const reviewed=queue.filter(x=>x.rights_verified===true&&x.full_length_verified===true&&x.rights_evidence&&x.url&&x.id);
-            const source=process.env.NATIVE_CANDIDATE_URL||reviewed[0]?.url;
-            if(!source){fs.writeFileSync('feature-movie-report.json',JSON.stringify({status:'skipped_no_qualified_candidate'},null,2));return;}
-            if(new URL(source).protocol!=='https:') throw Error('HTTPS candidate required');
-            const report={source,kind:'candidate diagnostic only; rights and audible quality separately reviewed',status:'inconclusive'};
+            const unique=[...new Map(reviewed.map(x=>[x.id,x])).values()];
+            const candidates=process.env.NATIVE_CANDIDATE_URL?unique.filter(x=>x.url===process.env.NATIVE_CANDIDATE_URL):unique;
+            const batch=candidates.sort((a,b)=>Number(!!a.diagnostic_only)-Number(!!b.diagnostic_only)).slice(0,3);
+            const results=[];
+            if(!batch.length){fs.writeFileSync('feature-movie-report.json',JSON.stringify({status:'skipped_no_qualified_candidate',results},null,2));return;}
             const browser=await chromium.launch({channel:'chrome'});
             try{
-              const page=await browser.newPage();
+              for(const candidate of batch){
+                const source=candidate.url;
+                let page;
+            const report={id:candidate.id,source,kind:'candidate diagnostic only; rights and audible quality separately reviewed',status:'inconclusive'};
+            try{
+              if(new URL(source).protocol!=='https:') throw Error('HTTPS candidate required');
+              page=await browser.newPage();
               await page.goto('http://localhost:8765/');
               await page.setContent('<video muted playsinline controls></video>');
               await page.evaluate(async src=>{const v=document.querySelector('video');v.src=src;await v.play()},source);
@@ -251,12 +258,14 @@ jobs:
               report.audioTrackEvidence=await page.evaluate(()=>{const v=document.querySelector('video');return {audioTracks:v.audioTracks?.length??null,mozHasAudio:v.mozHasAudio??null,decodedBytes:v.webkitAudioDecodedByteCount??null,assessment:'metadata only; audible quality and sync require listening'}});
               report.status='sample_playback_and_seek_observed';
             }catch(e){report.reason=String(e.message).slice(0,250);process.exitCode=1}
-            finally{await browser.close();fs.writeFileSync('feature-movie-report.json',JSON.stringify(report,null,2));console.log(report)}
+            finally{if(page)await page.close();results.push(report);fs.writeFileSync('feature-movie-report.json',JSON.stringify({results},null,2));console.log(report)}
+              }
+            }finally{await browser.close()}
           })().catch(e=>{console.error(e);process.exitCode=1});
           EOF
           python3 -m http.server 8765 >/tmp/lounge-open-server.log 2>&1 &
           for i in {1..20}; do curl -fsS http://localhost:8765/ >/dev/null && break; sleep 1; done
-          timeout 120s node feature-movie-probe.cjs
+          timeout 300s node feature-movie-probe.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
