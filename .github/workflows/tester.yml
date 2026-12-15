@@ -1,6 +1,11 @@
 name: Tester browser smoke checks
 on:
   workflow_dispatch:
+    inputs:
+      native_candidate_url:
+        description: 'Reviewed public HTTPS feature media URL (no credentials)'
+        required: false
+        type: string
   push:
     paths:
       - '.github/workflows/tester.yml'
@@ -207,13 +212,17 @@ jobs:
           retention-days: 7
       - name: Authorized feature-length native playback probe
         if: always()
+        env:
+          NATIVE_CANDIDATE_URL: ${{ inputs.native_candidate_url }}
         run: |
           cat > feature-movie-probe.cjs <<'EOF'
           const {chromium}=require('playwright');
           const fs=require('fs');
           (async()=>{
-            const source='https://commons.wikimedia.org/wiki/Special:FilePath/Sita_Sings_the_Blues.webm';
-            const report={source,kind:'Sita Sings the Blues, Wikimedia soundtrack-edited copy, CC0; diagnostic only',status:'inconclusive'};
+            const source=process.env.NATIVE_CANDIDATE_URL;
+            if(!source){fs.writeFileSync('feature-movie-report.json',JSON.stringify({status:'skipped_no_qualified_candidate'},null,2));return;}
+            if(new URL(source).protocol!=='https:') throw Error('HTTPS candidate required');
+            const report={source,kind:'candidate diagnostic only; rights and audible quality separately reviewed',status:'inconclusive'};
             const browser=await chromium.launch({channel:'chrome'});
             try{
               const page=await browser.newPage();
