@@ -10,6 +10,7 @@ on:
     paths:
       - '.github/workflows/tester.yml'
       - 'index.html'
+      - 'docs/native-candidates.json'
       - 'docs/catalog-verification-2026-12-12.md'
   workflow_run:
     workflows: ['Scout metadata verification']
@@ -224,7 +225,10 @@ jobs:
           const {chromium}=require('playwright');
           const fs=require('fs');
           (async()=>{
-            const source=process.env.NATIVE_CANDIDATE_URL;
+            const queuePath='docs/native-candidates.json';
+            const queue=fs.existsSync(queuePath)?JSON.parse(fs.readFileSync(queuePath,'utf8')):[];
+            const reviewed=queue.filter(x=>x.rights_verified===true&&x.full_length_verified===true&&x.rights_evidence&&x.url&&x.id);
+            const source=process.env.NATIVE_CANDIDATE_URL||reviewed[0]?.url;
             if(!source){fs.writeFileSync('feature-movie-report.json',JSON.stringify({status:'skipped_no_qualified_candidate'},null,2));return;}
             if(new URL(source).protocol!=='https:') throw Error('HTTPS candidate required');
             const report={source,kind:'candidate diagnostic only; rights and audible quality separately reviewed',status:'inconclusive'};
