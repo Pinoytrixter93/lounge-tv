@@ -22,7 +22,7 @@ jobs:
   browser:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -127,7 +127,10 @@ jobs:
             const browser=await chromium.launch({channel:'chrome',args:['--autoplay-policy=no-user-gesture-required']});
             const results=[];
             let controlPassed=false;
-            for(const id of ids){
+            for(let offset=0;offset<ids.length;){
+              const batch=ids.slice(offset,offset===0?1:offset+3);
+              offset+=batch.length;
+              await Promise.all(batch.map(async id=>{
               const page=await browser.newPage();
               let result={id,status:'inconclusive'};
               try{
@@ -141,6 +144,8 @@ jobs:
               results.push({...result,cohort:id===control?'control':listed.has(id)?'listed':'candidate',assessment:id===control?result.status:!controlPassed&&result.status!=='browser_playback_observed'?'inconclusive_control_failed':result.status});await page.close();
               // A failed control does not prevent a positive observation on an individual title.
               // Negative observations remain inconclusive when the control fails.
+              }));
+              fs.writeFileSync('playback-report.json',JSON.stringify(results,null,2));
             }
             await browser.close();
             fs.writeFileSync('playback-report.json',JSON.stringify(results,null,2));
