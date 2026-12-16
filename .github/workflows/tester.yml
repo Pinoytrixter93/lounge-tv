@@ -232,7 +232,7 @@ jobs:
             const reviewed=queue.filter(x=>x.rights_verified===true&&x.full_length_verified===true&&x.rights_evidence&&x.url&&x.id);
             const unique=[...new Map(reviewed.map(x=>[x.id,x])).values()];
             const candidates=process.env.NATIVE_CANDIDATE_URL?unique.filter(x=>x.url===process.env.NATIVE_CANDIDATE_URL):unique;
-            const batch=candidates.sort((a,b)=>Number(!!a.diagnostic_only)-Number(!!b.diagnostic_only)).slice(0,3);
+            const batch=candidates.sort((a,b)=>Number(!!a.diagnostic_only)-Number(!!b.diagnostic_only)||Number(!!a.playback_evidence)-Number(!!b.playback_evidence)).slice(0,3);
             const results=[];
             if(!batch.length){fs.writeFileSync('feature-movie-report.json',JSON.stringify({status:'skipped_no_qualified_candidate',results},null,2));return;}
             const browser=await chromium.launch({channel:'chrome'});
@@ -260,7 +260,8 @@ jobs:
               report.audioTrackEvidence=await page.evaluate(()=>{const v=document.querySelector('video');return {audioTracks:v.audioTracks?.length??null,mozHasAudio:v.mozHasAudio??null,decodedBytes:v.webkitAudioDecodedByteCount??null,assessment:'metadata only; audible quality and sync require listening'}});
               report.status='sample_playback_and_seek_observed';
               report.productionAssessment=candidate.diagnostic_only?'diagnostic_only':(report.audioTrackEvidence.decodedBytes>0?'audio_decode_observed_listening_pending':'audio_unverified');
-              if(!candidate.diagnostic_only && report.productionAssessment==='audio_unverified') process.exitCode=1;
+              if(!candidate.diagnostic_only && (report.width<1280 || report.height<540)) report.productionAssessment='resolution_below_target';
+              if(!candidate.diagnostic_only && report.productionAssessment!=='audio_decode_observed_listening_pending') process.exitCode=1;
             }catch(e){report.reason=String(e.message).slice(0,250);process.exitCode=1}
             finally{if(page)await page.close();results.push(report);fs.writeFileSync('feature-movie-report.json',JSON.stringify({results},null,2));console.log(report)}
               }
