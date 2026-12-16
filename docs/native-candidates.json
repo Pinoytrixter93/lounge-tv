@@ -20,6 +20,20 @@
     "rights_evidence": "Official producer full feature and CC BY-NC-ND: https://www.youtube.com/watch?v=RHAPXlVq5lk ; original net edition authorized for noncommercial unchanged distribution: https://www.publicdomainmovie.net/movie/star-wreck-in-the-pirkining ; mirror locator documented at https://faceactivities.com/2017/12/ ; exact mirror identity and runtime require probe before promotion",
     "diagnostic_only": true,
     "catalog_eligible": false,
-    "notes": "Noncommercial unchanged diagnostic only; mirror license metadata conflicts with producer license; use producer terms, verify exact edition, audio and runtime. Reported archive resolution 320x136 below quality target; not a production addition."
+    "notes": "Noncommercial unchanged diagnostic only; mirror license metadata conflicts with producer license; use producer terms, verify exact edition, audio and runtime. Reported archive resolution 320x136 below quality target; not a production addition. Dec 16 browser evidence confirms runtime and positive audio decoding; actual resolution 564x240, below target. Do not promote.",
+    "playback_evidence": {
+      "date": "2026-12-16",
+      "run_id": 49803541342,
+      "job_id": 153441573759,
+      "duration_seconds": 6211.678345,
+      "width": 564,
+      "height": 240,
+      "sample_seconds": 15.009114,
+      "audio_decoded_bytes": 145643,
+      "status": "browser_sample_and_seek_observed",
+      "discord": "untested",
+      "audible_quality": "untested",
+      "production": "withheld_low_resolution_and_exact_edition_review"
+    }
   }
 ]
