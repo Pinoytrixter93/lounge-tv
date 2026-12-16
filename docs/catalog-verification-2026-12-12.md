@@ -7,6 +7,7 @@ Do not publish candidates as playable until full duration, distributor authoriza
 | Wrong Place, Wrong Time (2021) | VgVBBBN-eYQ | https://www.youtube.com/watch?v=VgVBBBN-eYQ — verified Movie Central channel describes full movie and license from Uncork'd Entertainment | Publisher claim checked; runtime, embed and Discord playback pending |
 | Recognize (2012) | DBitjBTBoPg | https://www.youtube.com/watch?v=DBitjBTBoPg — prior report identifies Movie Central and Bruder Releasing | Prior report only; recheck source, runtime and embed |
 | Power Play | OvJQwEN3dUA | https://www.youtube.com/watch?v=OvJQwEN3dUA — Movie Central describes full movie and Good Deed license | Hold: release year uncertain; runtime and embed pending |
+| Star Wreck: In the Pirkinning (2005) | RHAPXlVq5lk | https://www.youtube.com/watch?v=RHAPXlVq5lk — Energia Productions official full feature, CC BY-NC-ND; runtime approximately 103 min (https://www.justwatch.com/us/movie/star-wreck-in-the-pirkinning) | Candidate only; noncommercial unmodified use with attribution; API embed, US playback, audio, resolution and Discord pending |
 
 None of these IDs appear in the eight modern movie entries in index.html at Update 28. Do not count these as additions. Next check: publisher metadata, duration, allowed embed in US, then actual playback in Discord. Reject unavailable or non-embeddable sources; do not proxy around restrictions.
 
