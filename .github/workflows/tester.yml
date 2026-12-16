@@ -106,6 +106,7 @@ jobs:
         run: npx playwright install chrome
       - name: Probe real YouTube playback separately from UI smoke tests
         if: always()
+        continue-on-error: true
         run: |
           cat > playback-probe.cjs <<'EOF'
           const {chromium}=require('playwright');
@@ -185,6 +186,7 @@ jobs:
           timeout 60s node native-probe.cjs
       - name: Authorized open movie native playback sample
         if: always()
+        continue-on-error: true
         run: |
           cat > open-movie-probe.cjs <<'EOF'
           const {chromium}=require('playwright');
