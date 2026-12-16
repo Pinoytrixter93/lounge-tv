@@ -282,10 +282,16 @@ jobs:
         if: always()
         run: |
           if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y ffmpeg; fi
-          ffmpeg -hide_banner -loglevel error -f lavfi -i testsrc2=size=320x240:rate=15 -t 5 -c:v libvpx -an -y decoder-control.webm
+          ffmpeg -hide_banner -loglevel error -f lavfi -i testsrc2=size=320x240:rate=15 -f lavfi -i sine=frequency=440:sample_rate=48000 -t 5 -c:v libvpx -c:a libopus -y decoder-control.webm
           python3 -m http.server 8766 >/tmp/lounge-decoder.log 2>&1 &
           for i in {1..20}; do curl -fsS http://localhost:8766/decoder-control.webm -o /dev/null && break; sleep 1; done
-          node -e 'const {chromium}=require("playwright"); (async()=>{const b=await chromium.launch();try{const p=await b.newPage();await p.goto("http://localhost:8766/");await p.setContent("<video muted playsinline src=\"/decoder-control.webm\"></video>");await p.evaluate(()=>document.querySelector("video").play());await p.waitForFunction(()=>document.querySelector("video").currentTime>2,{},{timeout:10000});console.log("Local WebM decoder playback observed")}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1})'
+          node -e 'const {chromium}=require("playwright"); (async()=>{const b=await chromium.launch({channel:"chrome"});try{const p=await b.newPage();await p.goto("http://localhost:8766/");await p.setContent("<video muted playsinline src=\"/decoder-control.webm\"></video>");await p.evaluate(()=>document.querySelector("video").play());await p.waitForFunction(()=>document.querySelector("video").currentTime>2,{},{timeout:10000});const evidence=await p.evaluate(()=>{const v=document.querySelector("video");return {time:v.currentTime,audioDecodedBytes:v.webkitAudioDecodedByteCount??null,frames:v.getVideoPlaybackQuality().totalVideoFrames}});require("fs").writeFileSync("decoder-control-report.json",JSON.stringify(evidence,null,2));console.log(evidence);if(!(evidence.audioDecodedBytes>0&&evidence.frames>0))throw Error("Positive audio/video decoder control failed")}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1})'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: decoder-control-report
+          path: decoder-control-report.json
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         if: always()
         with:
