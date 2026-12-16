@@ -10,5 +10,16 @@
     "diagnostic_only": true,
     "catalog_eligible": false,
     "notes": "Do not promote: soundtrack removed; prior muted browser sample Dec 13, run 49107041592. Retest automatic queue handoff only."
+  },
+  {
+    "id": "star-wreck-2005-archive-diagnostic",
+    "title": "Star Wreck: In the Pirkinning (2005), archive mirror diagnostic",
+    "url": "https://archive.org/download/StarWreckInThePirkining/StarWreck_512kb.mp4",
+    "rights_verified": true,
+    "full_length_verified": true,
+    "rights_evidence": "Official producer full feature and CC BY-NC-ND: https://www.youtube.com/watch?v=RHAPXlVq5lk ; original net edition authorized for noncommercial unchanged distribution: https://www.publicdomainmovie.net/movie/star-wreck-in-the-pirkining ; mirror locator documented at https://faceactivities.com/2017/12/ ; exact mirror identity and runtime require probe before promotion",
+    "diagnostic_only": true,
+    "catalog_eligible": false,
+    "notes": "Noncommercial unchanged diagnostic only; mirror license metadata conflicts with producer license; use producer terms, verify exact edition, audio and runtime. Reported archive resolution 320x136 below quality target; not a production addition."
   }
 ]
