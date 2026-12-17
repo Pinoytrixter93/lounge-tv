@@ -152,8 +152,8 @@ jobs:
             await browser.close();
             fs.writeFileSync('playback-report.json',JSON.stringify(results,null,2));
             console.log(JSON.stringify(results));
+            fs.writeFileSync('youtube-control-summary.json',JSON.stringify({controlPassed,observed:results.filter(x=>x.cohort!=='control'&&x.status==='browser_playback_observed').length,inconclusive:results.filter(x=>x.assessment==='inconclusive_control_failed').length},null,2));
             if(!controlPassed){console.error('Playback control failed: negative catalog observations are inconclusive; positive observations remain evidence');process.exitCode=1;}
-            fs.writeFileSync('youtube-control-summary.json',JSON.stringify({controlPassed,observed:results.filter(x=>x.status==='browser_playback_observed').length,inconclusive:results.filter(x=>x.assessment==='inconclusive_control_failed').length},null,2));
           })().catch(e=>{console.error(e);process.exitCode=1});
           EOF
           python3 -m http.server 8765 >/tmp/lounge-probe-server.log 2>&1 &
