@@ -121,8 +121,9 @@ jobs:
             for(const m of queue.matchAll(/^\|[^|]+\|\s*([A-Za-z0-9_-]{11})\s*\|[^\n]*youtube\.com\/watch\?v=\1\b/gm)) if(!ids.includes(m[1])) ids.push(m[1]);
             if(fs.existsSync('incoming-scout/scout-report.json')){
               const candidates=JSON.parse(fs.readFileSync('incoming-scout/scout-report.json','utf8'));
+              if(!Array.isArray(candidates)) throw Error('Invalid Scout report: expected candidate array');
               const eligible=candidates.filter(x=>x.cohort==='candidate'&&x.embeddable&&x.public&&x.us_region_eligible&&/^[A-Za-z0-9_-]{11}$/.test(x.id)).sort((a,b)=>Number(b.views||0)-Number(a.views||0));
-              const fresh=eligible.filter(x=>!ids.includes(x.id));
+              const fresh=[...new Map(eligible.filter(x=>!ids.includes(x.id)).map(x=>[x.id,x])).values()];
               for(const x of fresh.slice(0,15)) ids.push(x.id);
               console.log(JSON.stringify({scoutHandoff:{received:candidates.length,eligible:eligible.length,alreadyQueued:eligible.length-fresh.length,newlySelected:Math.min(fresh.length,15)}}));
             }
