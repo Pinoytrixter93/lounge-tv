@@ -122,7 +122,9 @@ jobs:
             if(fs.existsSync('incoming-scout/scout-report.json')){
               const candidates=JSON.parse(fs.readFileSync('incoming-scout/scout-report.json','utf8'));
               const eligible=candidates.filter(x=>x.cohort==='candidate'&&x.embeddable&&x.public&&x.us_region_eligible&&/^[A-Za-z0-9_-]{11}$/.test(x.id)).sort((a,b)=>Number(b.views||0)-Number(a.views||0));
-              for(const x of eligible.slice(0,15)) if(!ids.includes(x.id)) ids.push(x.id);
+              const fresh=eligible.filter(x=>!ids.includes(x.id));
+              for(const x of fresh.slice(0,15)) ids.push(x.id);
+              console.log(JSON.stringify({scoutHandoff:{received:candidates.length,eligible:eligible.length,alreadyQueued:eligible.length-fresh.length,newlySelected:Math.min(fresh.length,15)}}));
             }
             const control='M7lc1UVf-VE'; // Official YouTube IFrame API example, diagnostic only
             if(!ids.includes(control)) ids.unshift(control);
