@@ -35,5 +35,19 @@
       "audible_quality": "untested",
       "production": "withheld_low_resolution_and_exact_edition_review"
     }
+  },
+  {
+    "id": "seder-masochism-2018-commons-muted",
+    "title": "Seder-Masochism (2018)",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Seder-Masochism_(2018)_by_Nina_Paley_(audio_muted).webm",
+    "rights_verified": false,
+    "full_length_verified": true,
+    "duration_seconds": 4667,
+    "width": 1280,
+    "height": 720,
+    "rights_evidence": "https://sedermasochism.com/ ; https://commons.wikimedia.org/wiki/File:Seder-Masochism_(2018)_by_Nina_Paley_(audio_muted).webm",
+    "diagnostic_only": true,
+    "catalog_eligible": false,
+    "notes": "Rejected 2026-12-18: creator CC0 dedication excludes third-party music; Commons edition muted and license review pending. Do not probe or promote; avoid duplicate discovery."
   }
 ]
