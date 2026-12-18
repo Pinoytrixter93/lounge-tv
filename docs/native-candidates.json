@@ -49,5 +49,17 @@
     "diagnostic_only": true,
     "catalog_eligible": false,
     "notes": "Rejected 2026-12-18: creator CC0 dedication excludes third-party music; Commons edition muted and license review pending. Do not probe or promote; avoid duplicate discovery."
+  },
+  {
+    "id": "paywall-2018-archive-master",
+    "title": "Paywall: The Business of Scholarship (2018)",
+    "url": "https://archive.org/download/PaywallTheBusinessOfScholarshipFinalMovieMastered/Paywall%20The%20Business%20of%20Scholarship%20Final%20Movie%20Mastered.mp4",
+    "rights_verified": true,
+    "full_length_verified": true,
+    "rights_evidence": "CC BY 4.0; director Jason Schmitt upload https://archive.org/details/PaywallTheBusinessOfScholarshipFinalMovieMastered ; https://github.com/paywallthemovie/subtitles identifies FullHD version; attribution Jason Schmitt, https://creativecommons.org/licenses/by/4.0/",
+    "duration_seconds": 3888,
+    "diagnostic_only": false,
+    "catalog_eligible": false,
+    "notes": "2018 documentary, publisher-linked 7.2 GB MP4; runtime from full film reference, exact stream duration/resolution and audio to be measured. No production promotion until sample, audible quality, mobile and Discord checks. Archive advertises embed. 8031 archive views; documentary diversity, not mainstream fiction."
   }
 ]
