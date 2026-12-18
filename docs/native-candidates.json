@@ -60,6 +60,26 @@
     "duration_seconds": 3888,
     "diagnostic_only": false,
     "catalog_eligible": false,
-    "notes": "2018 documentary, publisher-linked 7.2 GB MP4; runtime from full film reference, exact stream duration/resolution and audio to be measured. No production promotion until sample, audible quality, mobile and Discord checks. Archive advertises embed. 8031 archive views; documentary diversity, not mainstream fiction."
+    "notes": "2018 documentary, publisher-linked 7.2 GB MP4; runtime from full film reference, exact stream duration/resolution and audio to be measured. No production promotion until sample, audible quality, mobile and Discord checks. Archive advertises embed. 8031 archive views; documentary diversity, not mainstream fiction. Dec 18 job logs confirm HD sample and audio decoding; no audible or device pass claimed. Persisted evidence prevents loss after artifact expiry.",
+    "playback_evidence": {
+      "date": "2026-12-18",
+      "run_id": 50266512127,
+      "job_id": 155037805110,
+      "artifact_id": 17213560522,
+      "duration_seconds": 3888.092542,
+      "width": 1920,
+      "height": 1080,
+      "sample_seconds": 15.007326,
+      "wall_seconds": 15.047,
+      "total_frames": 462,
+      "dropped_frames": 0,
+      "audio_decoded_bytes": 773699,
+      "muted": true,
+      "status": "browser_sample_and_seek_observed",
+      "audible_quality": "untested",
+      "mobile": "untested",
+      "discord": "untested",
+      "production": "withheld_pending_listening_and_device_checks"
+    }
   }
 ]
