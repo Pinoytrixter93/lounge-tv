@@ -8,6 +8,7 @@ Do not publish candidates as playable until full duration, distributor authoriza
 | Recognize (2012) | DBitjBTBoPg | https://www.youtube.com/watch?v=DBitjBTBoPg — prior report identifies Movie Central and Bruder Releasing | Prior report only; recheck source, runtime and embed |
 | Power Play | OvJQwEN3dUA | https://www.youtube.com/watch?v=OvJQwEN3dUA — Movie Central describes full movie and Good Deed license | Hold: release year uncertain; runtime and embed pending |
 | Star Wreck: In the Pirkinning (2005) | RHAPXlVq5lk | https://www.youtube.com/watch?v=RHAPXlVq5lk — Energia Productions official full feature, CC BY-NC-ND; runtime approximately 103 min (https://www.justwatch.com/us/movie/star-wreck-in-the-pirkinning) | Candidate only; noncommercial unmodified use with attribution; API embed, US playback, audio, resolution and Discord pending |
+| Valkaama (2010 final release) | gpFCi5C7vjA | https://www.youtube.com/watch?v=gpFCi5C7vjA — upload credits CC BY-SA 3.0; producer license https://www.valkaama.com/index.php?page=valkaama | Candidate only; exact cut, runtime, attribution, US embed, resolution and playback pending; alternate ID 4CDHiTs_YCA held to avoid duplicate title |
 
 None of these IDs appear in the eight modern movie entries in index.html at Update 28. Do not count these as additions. Next check: publisher metadata, duration, allowed embed in US, then actual playback in Discord. Reject unavailable or non-embeddable sources; do not proxy around restrictions.
 
