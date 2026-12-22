@@ -236,7 +236,7 @@ jobs:
             const reviewed=queue.filter(x=>x.rights_verified===true&&x.full_length_verified===true&&x.rights_evidence&&x.url&&x.id);
             const unique=[...new Map(reviewed.map(x=>[x.id,x])).values()];
             const candidates=process.env.NATIVE_CANDIDATE_URL?unique.filter(x=>x.url===process.env.NATIVE_CANDIDATE_URL):unique;
-            const batch=candidates.filter(x=>process.env.NATIVE_CANDIDATE_URL || (!x.diagnostic_only && !x.playback_evidence)).slice(0,3);
+            const batch=candidates.filter(x=>!x.diagnostic_only && !x.playback_evidence && (x.failed_attempts||0)<3 && !x.quarantined).slice(0,3);
             const results=[];
             if(!batch.length){fs.writeFileSync('feature-movie-report.json',JSON.stringify({status:'skipped_no_qualified_candidate',results},null,2));return;}
             const browser=await chromium.launch({channel:'chrome'});
