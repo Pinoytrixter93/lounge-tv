@@ -60,7 +60,7 @@
     "duration_seconds": 3888,
     "diagnostic_only": false,
     "catalog_eligible": false,
-    "notes": "2018 documentary, publisher-linked 7.2 GB MP4; runtime from full film reference, exact stream duration/resolution and audio to be measured. No production promotion until sample, audible quality, mobile and Discord checks. Archive advertises embed. 8031 archive views; documentary diversity, not mainstream fiction. Dec 18 job logs confirm HD sample and audio decoding; no audible or device pass claimed. Persisted evidence prevents loss after artifact expiry.",
+    "notes": "2018 documentary, publisher-linked 7.2 GB MP4; runtime from full film reference, exact stream duration/resolution and audio to be measured. No production promotion until sample, audible quality, mobile and Discord checks. Archive advertises embed. 8031 archive views; documentary diversity, not mainstream fiction. Dec 18 job logs confirm HD sample and audio decoding; no audible or device pass claimed. Persisted evidence prevents loss after artifact expiry. Jan 1 Update 32: direct browser preview started and rendered HD video for 20.9 seconds with audio decoding and no dropped frames; no subjective audio or Discord pass claimed.",
     "playback_evidence": {
       "date": "2026-12-18",
       "run_id": 50266512127,
@@ -80,6 +80,33 @@
       "mobile": "untested",
       "discord": "untested",
       "production": "withheld_pending_listening_and_device_checks"
+    },
+    "preview_playback_evidence": {
+      "date": "2027-01-01",
+      "preview": "https://pinoytrixter93.github.io/lounge-tv/",
+      "app_version": 32,
+      "app_commit": "20483ea799db6c30906d0c6af66ad4847f188d7f",
+      "environment": "Deployed public development preview, desktop Chrome, 1363x936",
+      "started_utc": "2027-01-01T20:23:57.159Z",
+      "first_playing_ms": 2535,
+      "duration_seconds": 3888.1,
+      "width": 1920,
+      "height": 1080,
+      "observed_media_seconds": 20.9,
+      "total_frames": 506,
+      "dropped_frames": 0,
+      "audio_decoded_bytes": 842102,
+      "muted": false,
+      "volume": 1,
+      "buffering_events": 1,
+      "media_error": null,
+      "play_error": null,
+      "seek_test": "not performed in this run; prior Dec 18 browser seek evidence retained",
+      "audible_quality": "not checked",
+      "mobile": "not checked",
+      "discord": "not checked",
+      "status": "deployed_desktop_preview_native_playback_observed",
+      "production": "withheld_pending_audible_quality_and_device_checks"
     }
   }
 ]
